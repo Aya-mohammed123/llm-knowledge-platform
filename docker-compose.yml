@@ -1,0 +1,37 @@
+services:
+  api:
+    build: .
+    image: llm-knowledge-platform:latest
+    container_name: llm-knowledge-platform-api
+
+    ports:
+      - "8000:8000"
+
+    # Loads your .env automatically
+    env_file:
+      - .env
+
+    # Override paths so they make sense INSIDE container
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - DATA_DIR=/app/data
+      - DOCS_DIR=/app/data/documents
+      - VECTOR_DIR=/app/data/vectorstores
+      - LOG_DIR=/app/logs
+
+    # Persistent storage
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+
+    # Auto-restart if crashed
+    restart: unless-stopped
+
+    # Healthcheck (uses your endpoint)
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health').read()\""]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s

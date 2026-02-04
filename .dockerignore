@@ -1,0 +1,30 @@
+# venv
+env/
+.venv/
+venv/
+
+# python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# logs & data on host (we will mount volumes instead)
+logs/
+data/
+
+# notebooks & local files
+notebooks/
+*.ipynb
+
+# git
+.git/
+.gitignore
+
+# env secrets
+.env
+
+# OS/editor
+.DS_Store
+.vscode/
+.idea/

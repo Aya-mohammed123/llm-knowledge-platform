@@ -1,0 +1,74 @@
+curl http://localhost:8000/api/v1/health
+
+ .\env\Scripts\Activate.ps1   
+
+docker compose up --build  
+python -m uvicorn app.main:app --reload
+
+
+### A) FastAPI is open correctly
+
+* Local:
+
+  * [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+* Docker:
+
+  * [http://localhost:8000/docs](http://localhost:8000/docs)
+
+✅ If docs opens → app is running.
+
+### B) Healthcheck works
+
+```powershell
+curl http://localhost:8000/api/v1/health
+```
+
+✅ Must return 200.
+
+### C) Metrics works
+
+```powershell
+curl http://localhost:8000/api/v1/metrics
+```
+
+### D) Upload → Extract → Chunk → Index flow
+
+Try once end-to-end:
+
+1. Upload PDF:
+
+```powershell
+curl -X POST "http://localhost:8000/api/v1/documents/upload" -F "file=@VR_Lec5_20260127152029.pdf"
+```
+
+It returns `stored_filename`
+
+2. Extract:
+
+```powershell
+curl -X POST "http://localhost:8000/api/v1/documents/<stored_filename>/extract"
+```
+
+3. Chunk:
+
+```powershell
+curl -X POST "http://localhost:8000/api/v1/documents/<stored_filename>/chunk"
+```
+
+4. FAISS Index:
+
+```powershell
+curl -X POST "http://localhost:8000/api/v1/documents/<stored_filename>/index"
+```
+
+5. BM25 Index:
+
+```powershell
+curl -X POST "http://localhost:8000/api/v1/documents/<stored_filename>/bm25-index"
+```
+
+6. Hybrid Search:
+
+```powershell
+curl -X POST "http://localhost:8000/api/v1/hybrid-search" -H "Content-Type: application/json" -d "{\"stored_filename\":\"<stored_filename>\",\"query\":\"what is anemia?\"}"
+```
